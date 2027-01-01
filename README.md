@@ -4,9 +4,9 @@ A pitch demo for ORI (Achrafieh, Beirut). Plain HTML, CSS and JavaScript, no bui
 
 ## What is in it
 
-- **The film**: three scroll-driven scenes (donburi, wagyu, rolls). Scrolling plays the frames in `frames/` forward and backward on one canvas.
-- **Omakase**: the four courses, each with a "Reserve a seat" request over WhatsApp.
-- **The menu**: every dish, with an order that is sent over WhatsApp for pickup or delivery.
+- **Opening screen**: the donburi clip plays by itself behind the logo, with a button straight to the menu.
+- **Omakase**: the four courses as a strip you swipe sideways, each with a "Reserve a seat" request over WhatsApp.
+- **The menu**: every dish, with an order that is sent over WhatsApp for pickup or delivery. Two categories open with a film clip (wagyu in Speciality, rolls in Uramaki) that plays by itself when it scrolls into view; two open with a photo.
 
 ## Things you will want to change
 
@@ -14,17 +14,16 @@ Everything editable is in **`menu-data.js`**:
 
 - `whatsapp`: the number orders go to, digits only with the country code. **Empty means demo mode**: WhatsApp opens with the order written but no recipient, so nothing reaches ORI. Fill it in only once ORI agrees.
 - `menu`: categories and dishes (`n` number, `name`, `p` price, `d` description, `tag` badge).
-- `img` on a category: the photo at the top of that category (files in `assets/menu/`). These are real photos from ORI's own posts.
+- `img` on a category: a photo at the top of that category (files in `assets/menu/`). These are real photos from ORI's own posts.
+- `film` on a category: a clip at the top instead (`src`, `poster`, `title`, `line`, and `item`, the position of the dish it features, counting from 0).
 - `omakase`: the reservable courses.
 - `address`, `phone`, `instagram`.
 
-## Replacing a film scene
+## Replacing a film clip
 
-1. Put the new clip (vertical 9:16) somewhere on your computer.
-2. Turn every frame of it into a WebP, 640 px wide, named `f001.webp`, `f002.webp`… in `frames/<scene>/`.
-3. Update the frame count in the `DEF` table at the top of `film.js`, and raise `FV` by one so phones fetch the new frames instead of their cached ones.
+Clips live in `assets/film/` as MP4 (H.264, no sound, 720x1280) with a `.webp` poster of the first frame. To swap one, replace both files under the same names, then raise `FV` at the top of `film.js` by one (and the `?v=` on the clip in `menu-data.js`) so phones fetch the new file instead of their cached copy. The opening screen also has a 16:9 cut, `donburi-wide.mp4`, that laptops use.
 
-The donburi also has a 16:9 cut in `frames/donburi-wide/` that laptops use.
+An earlier version of this site scrubbed the clips frame by frame as you scrolled. It is kept in git at commit `416c263`.
 
 ## Before going live
 

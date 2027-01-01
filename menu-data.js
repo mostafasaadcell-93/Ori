@@ -11,7 +11,9 @@ window.ORI = {
   instagram: "oribeirut",
 
   /* n = menu number, p = price, d = description, tag = small badge.
-     img = optional photo shown at the top of a category (real photos from ORI's own posts). */
+     img  = optional photo at the top of a category (real photos from ORI's own posts).
+     film = optional short clip at the top of a category instead: it plays by itself when it
+            scrolls into view. "item" is the position (starting at 0) of the dish it features. */
   menu: [
     { id: "starters", name: "Starters", items: [
       { n: "001", name: "Yuzu Edamame", p: 5, d: "Soy beans, salt, yuzu" },
@@ -48,7 +50,7 @@ window.ORI = {
       { n: "", name: "Hamachi Donburi", p: 30 },
       { n: "", name: "Chef Choice Donburi", p: 40 }
     ]},
-    { id: "speciality", img: "assets/menu/speciality.webp", alt: "Wagyu being torched on a slate at ORI", name: "Speciality", items: [
+    { id: "speciality", film: { src: "assets/film/wagyu.mp4", poster: "assets/film/wagyu.webp", title: "The Flame", line: "Japanese wagyu, finished with fire.", item: 0 }, name: "Speciality", items: [
       { n: "020", name: "Wagyu MB 9+ · Wafu Sauce", p: 43, d: "Japanese wagyu. Served with a zesty wafu dressing and your choice of seasoned rice or crispy baby potatoes." },
       { n: "021", name: "Black Cod Fish", p: 35, d: "Served with your choice of side dish: white rice, vegetable rice or grilled vegetables" },
       { n: "022", name: "Honey-Glazed Salmon", p: 23, d: "Pan-seared Scottish salmon fillet with a sweet and savory honey-soy glaze, served with seasoned jasmine rice and shitake mushrooms" },
@@ -88,7 +90,7 @@ window.ORI = {
       { n: "047", name: "Crab Hoso", p: 6 },
       { n: "048", name: "Eel Hoso", p: 6 }
     ]},
-    { id: "uramaki", img: "assets/menu/uramaki.webp", alt: "A platter of ORI uramaki rolls", name: "Uramaki", unit: "4 pcs", items: [
+    { id: "uramaki", film: { src: "assets/film/rolls.mp4", poster: "assets/film/rolls.webp", title: "The Rolls", line: "Glazed, torched, gone in two bites.", item: 5 }, name: "Uramaki", unit: "4 pcs", items: [
       { n: "049", name: "Salmon Avocado", p: 8, d: "Salmon, avocado, salmon wrap, spicy sauce" },
       { n: "050", name: "Akami Philadelphia", p: 9, d: "Salmon, avocado, Philadelphia inside, akami wrap, black tobiko on top" },
       { n: "051", name: "Spicy Mango Crunch", p: 8, d: "Tuna, mango, avocado, crispy wrap, spicy tuna topping" },

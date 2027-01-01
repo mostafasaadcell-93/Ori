@@ -10,7 +10,14 @@
   D.menu.forEach(function(c){
     var b=document.createElement('button'); b.type='button'; b.textContent=c.short||c.name; b.dataset.c=c.id; chips.appendChild(b);
     var h='<section class="cat" id="c-'+c.id+'"><header><h3>'+esc(c.name)+'</h3><span>'+(c.unit?esc(c.unit)+' · ':'')+c.items.length+' dishes</span></header>';
-    if(c.img) h+='<figure class="catimg"><img src="'+esc(c.img)+'?v=1" alt="'+esc(c.alt||c.name)+'" loading="lazy" decoding="async" width="5" height="4"></figure>';
+    if(c.film){ var fi=c.items[c.film.item]||c.items[0], fk=c.id+':'+c.items.indexOf(fi);
+      h+='<div class="feat"><video class="film" muted playsinline preload="none" poster="'+esc(c.film.poster)+'?v=1" data-src="'+esc(c.film.src)+'?v=1" aria-label="'+esc(c.film.title)+'"></video>'+
+         '<button class="playbtn" type="button" aria-label="Play the clip"></button>'+
+         '<div class="feat-in"><h4>'+esc(c.film.title)+'</h4><p>'+esc(c.film.line||'')+'</p>'+
+         '<div class="dish"><div><div class="n">'+esc((fi.n?fi.n+' · ':'')+c.name+((fi.unit||c.unit)?' · '+(fi.unit||c.unit):''))+'</div><h3>'+esc(fi.name)+'</h3></div><div class="pr">'+priceHTML(fi.p)+'</div></div>'+
+         '<div class="acts"><button class="btn" type="button" data-add="'+fk+'">Add to order</button></div></div></div>';
+    }
+    else if(c.img) h+='<figure class="catimg"><img src="'+esc(c.img)+'?v=1" alt="'+esc(c.alt||c.name)+'" loading="lazy" decoding="async" width="5" height="4"></figure>';
     c.items.forEach(function(it,i){
       var key=c.id+':'+i; ITEMS[key]={it:it,cat:c};
       h+='<div class="it" data-k="'+key+'"><div class="nm">'+(it.n?'<i>'+esc(it.n)+'</i>':'')+esc(it.name)+(it.unit?'<u>'+esc(it.unit)+'</u>':'')+(it.tag?'<em>'+esc(it.tag)+'</em>':'')+'</div>'+
@@ -49,7 +56,7 @@
   /* ---------- omakase ---------- */
   var oma=$('omalist'), rexp=$('r-exp');
   D.omakase.forEach(function(o,i){
-    oma.insertAdjacentHTML('beforeend','<article><div class="k">'+esc(o.courses)+'</div><h3>'+esc(o.name)+'</h3><div class="pr">'+priceHTML(o.p)+'</div><p>'+esc(o.d)+'</p><button class="tlink" type="button" data-res="'+i+'">Reserve a seat</button></article>');
+    oma.insertAdjacentHTML('beforeend','<article class="ocard"><div class="k">'+esc(o.courses)+'</div><h3>'+esc(o.name)+'</h3><div class="pr">'+priceHTML(o.p)+'</div><p>'+esc(o.d)+'</p><button class="tlink" type="button" data-res="'+i+'">Reserve a seat</button></article>');
     var op=document.createElement('option'); op.value=i; op.textContent=o.name+' · '+money(o.p)+D.currency; rexp.appendChild(op);
   });
 

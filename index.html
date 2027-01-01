@@ -12,17 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
-<body class="lock">
+<body class="lock top">
 
 <div id="intro">
   <div class="mark" data-logo></div>
   <div class="eyebrow tag">Sushi Bar · Omakase</div>
   <div class="load"><i id="ld"></i></div>
 </div>
-
-<div id="stage"><canvas id="cv"></canvas></div>
 
 <header class="bar">
   <a class="logo" href="#top" aria-label="ORI, back to top" data-logo></a>
@@ -34,73 +32,18 @@
     <button class="bagbtn" type="button" id="bagbtn" aria-label="Open your order">Order<b id="bagn"></b></button>
   </nav>
 </header>
-<div class="rail" id="railbox"><i id="rail"></i></div>
-
 <main id="top">
-  <section class="hero">
-    <div class="mark" data-logo></div>
-    <div class="eyebrow">Sushi Bar · Omakase</div>
-    <div class="where">Achrafieh · Beirut</div>
-    <div class="cue"><b></b>Scroll</div>
-  </section>
-
-  <section class="scene" id="s1" data-scene="donburi">
-    <div class="cap" data-in=".08" data-out=".34">
-      <div class="no">01</div>
-      <h2>The<br>Donburi</h2>
-      <p>Layered by hand. Finished with a golden yolk.</p>
-    </div>
-    <div class="cap" data-in=".42" data-out=".70">
-      <div class="no">Six cuts</div>
-      <h2>Your<br>Cut</h2>
-      <p>Otoro · Chutoro · Akami · Salmon · Hamachi · Chef's choice.</p>
-    </div>
-    <div class="cap card" data-in=".78" data-out="1.03">
-      <div class="dish">
-        <div><div class="n">Poke Bowl · Donburi</div><h3>Donburi</h3></div>
-        <div class="pr"><em>from</em>28<small>$</small></div>
+  <section class="hero" id="hero">
+    <video id="herovid" class="film" muted playsinline preload="auto" poster="assets/film/donburi.webp"
+           data-src="assets/film/donburi.mp4" data-src-wide="assets/film/donburi-wide.mp4" data-poster-wide="assets/film/donburi-wide.webp"></video>
+    <div class="hero-in">
+      <div class="mark" data-logo></div>
+      <div class="eyebrow">Sushi Bar · Omakase</div>
+      <div class="where">Achrafieh · Beirut</div>
+      <div class="acts">
+        <a class="btn" href="#menu">See the menu</a>
+        <a class="btn ghost plain" href="#omakase">Omakase</a>
       </div>
-      <div class="acts"><button class="btn" type="button" data-goto="bowls">See the bowls</button></div>
-    </div>
-  </section>
-
-  <section class="scene" id="s2" data-scene="wagyu">
-    <div class="cap" data-in=".08" data-out=".34">
-      <div class="no">02</div>
-      <h2>The<br>Flame</h2>
-      <p>Japanese wagyu, finished with fire.</p>
-    </div>
-    <div class="cap" data-in=".42" data-out=".70">
-      <div class="no">MB 9+</div>
-      <h2>Wagyu</h2>
-      <p>Served with a zesty wafu dressing and your choice of seasoned rice or crispy baby potatoes.</p>
-    </div>
-    <div class="cap card" data-in=".78" data-out="1.03">
-      <div class="dish">
-        <div><div class="n">020 · Speciality</div><h3>Wagyu MB 9+ · Wafu Sauce</h3></div>
-        <div class="pr">43<small>$</small></div>
-      </div>
-      <div class="acts"><button class="btn" type="button" data-add="speciality:0">Add to order</button></div>
-    </div>
-  </section>
-
-  <section class="scene" id="s3" data-scene="rolls">
-    <div class="cap" data-in=".08" data-out=".34">
-      <div class="no">03</div>
-      <h2>The<br>Rolls</h2>
-      <p>Fifteen uramaki. Glazed, torched, gone in two bites.</p>
-    </div>
-    <div class="cap" data-in=".42" data-out=".70">
-      <div class="no">Uramaki</div>
-      <h2>Flamed<br>Salmon</h2>
-      <p>Marinated salmon, avocado, flamed salmon wrap, spicy sauce.</p>
-    </div>
-    <div class="cap card" data-in=".78" data-out="1.08">
-      <div class="dish">
-        <div><div class="n">054 · Uramaki · 4 pcs</div><h3>Flamed Salmon</h3></div>
-        <div class="pr">10<small>$</small></div>
-      </div>
-      <div class="acts"><button class="btn" type="button" data-add="uramaki:5">Add to order</button><button class="tlink" type="button" data-goto="uramaki">All the rolls</button></div>
     </div>
   </section>
 
@@ -110,8 +53,9 @@
       <h2>Omakase</h2>
       <p class="lede">Leave it to the chef. Take a seat at the counter and let the courses come.</p>
     </div>
-    <figure class="catimg oimg"><img src="assets/menu/omakase.webp?v=1" alt="An ORI chef spooning caviar onto tuna at the counter" loading="lazy" decoding="async" width="5" height="4"></figure>
-    <div class="oma" id="omalist"></div>
+    <div class="oma" id="omalist">
+      <figure class="ocard photo"><img src="assets/menu/omakase.webp?v=1" alt="An ORI chef spooning caviar onto tuna at the counter" loading="lazy" decoding="async"><figcaption>At the counter</figcaption></figure>
+    </div>
   </section>
 
   <section class="sec" id="menu">
@@ -139,7 +83,7 @@
 
 <footer>
   <div class="mark" data-logo></div>
-  <p>Concept demo · not the official ORI website<br>Film sequences are AI-generated for illustration<br>Demo mode: orders open in WhatsApp with no recipient</p>
+  <p>Concept demo · not the official ORI website<br>Film clips are AI-generated from ORI's own dishes, for illustration<br>Demo mode: orders open in WhatsApp with no recipient</p>
 </footer>
 
 <button class="obar" id="obar" type="button"><span>Your order · <span id="ocount"></span></span><b id="ototal"></b></button>
@@ -191,8 +135,8 @@
   <div class="foot"><a class="btn wide" id="demolink" target="_blank" rel="noopener">Open WhatsApp</a></div>
 </aside>
 
-<script src="menu-data.js?v=6"></script>
-<script src="film.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="menu-data.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="film.js?v=7"></script>
 </body>
 </html>
