@@ -20,7 +20,7 @@ Everything editable is in **`menu-data.js`**:
 ## Replacing a film scene
 
 1. Put the new clip (vertical 9:16) somewhere on your computer.
-2. Turn every frame of it into a WebP, 576 px wide, named `f001.webp`, `f002.webp`… in `frames/<scene>/`.
+2. Turn every frame of it into a WebP, 640 px wide, named `f001.webp`, `f002.webp`… in `frames/<scene>/`.
 3. Update the frame count in the `DEF` table at the top of `film.js`, and raise `FV` by one so phones fetch the new frames instead of their cached ones.
 
 The donburi also has a 16:9 cut in `frames/donburi-wide/` that laptops use.

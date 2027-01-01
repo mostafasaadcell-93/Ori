@@ -11,14 +11,14 @@
   var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 443 200" fill="currentColor" role="img" aria-label="ORI"><circle cx="100.5" cy="100" r="92.25" fill="none" stroke="currentColor" stroke-width="15.5"/><rect x="212" width="15.5" height="200"/><path d="M227 7.75H298.5A54.25 54.25 0 0 1 298.5 116.25H241" fill="none" stroke="currentColor" stroke-width="15.5"/><path d="M279.5 112 300 112 371 200 351.5 200Z"/><rect x="383" width="15.5" height="200"/><rect x="413" width="30" height="15.5"/></svg>';
   [].forEach.call(document.querySelectorAll('[data-logo]'),function(el){el.innerHTML=LOGO});
 
-  var FV=2;                       // bump when the files in frames/ change (they are cached for a year)
+  var FV=3;                       // bump when the files in frames/ change (they are cached for a year)
   var WIDE=window.innerWidth>=900;
   /* n = number of frames in frames/<dir>/, fw/fh = frame size, up = how far the picture sits above
      centre on phones. "wide" is an optional 16:9 cut used on laptops. */
   var DEF={
-    donburi:{dir:'donburi',n:121,fw:576,fh:1024,up:.125,wide:{dir:'donburi-wide',n:90,fw:1280,fh:720}},
-    wagyu:{dir:'wagyu',n:121,fw:576,fh:1024,up:.07},
-    rolls:{dir:'rolls',n:107,fw:576,fh:1024,up:.09}
+    donburi:{dir:'donburi',n:121,fw:640,fh:1138,up:.125,wide:{dir:'donburi-wide',n:90,fw:1280,fh:720}},
+    wagyu:{dir:'wagyu',n:121,fw:640,fh:1138,up:.07},
+    rolls:{dir:'rolls',n:107,fw:640,fh:1138,up:.09}
   };
   var KEY=12, PAR=6;              // one key frame every KEY frames; PAR downloads at a time
   var pad=function(n){return ('00'+n).slice(-3)};
