@@ -31,6 +31,8 @@ To add or replace a scene:
 
 All ten scenes together weigh about 21 MB. Only the scene on screen and the two after it are downloaded, so a visitor who jumps straight to the menu downloads about 6 MB, and only someone who watches every chapter downloads all of it.
 
+The film runs by itself: when a clip ends, the page moves on to the next chapter, and after the last one it arrives at Omakase. It waits while a finger is on the screen, while a panel is open, and for a few seconds after any tap. `ROLL` at the top of `film.js` turns this off, and `REST` sets the breath between clips.
+
 On phones, a swipe inside the film settles on a chapter (like stories or reels). That is two lines in `styles.css`, marked with a comment, and can be deleted if free scrolling is preferred.
 
 Earlier versions are kept in git: the first scroll-scrubbed film at commit `416c263`, and the version with clips inside the menu at `341bafa`.

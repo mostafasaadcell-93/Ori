@@ -1,7 +1,7 @@
 /* ORI — the film.
    Every .scene section is one full screen. Behind them sits a single fixed canvas that shows the
-   scene you are on: its clip plays by itself when the screen lands, and the next one fades in as
-   you swipe to it. Swiping on before a clip has finished runs it forward with your finger.
+   scene you are on: its clip plays by itself when the screen lands, and when it ends the page moves
+   on to the next chapter, so the film runs as one piece. A swipe moves on sooner. Swiping on before a clip has finished runs it forward with your finger.
 
    A scene is a folder of numbered frames (frames/<name>/f001.webp ...), not a video file, so it
    plays on phones that refuse to autoplay video (Low Power Mode does). Frames are fetched only for
@@ -28,6 +28,12 @@
     handroll:{n:73,up:.13}
   };
   var FPS=24, PAR=6, AHEAD=2;
+  /* ROLL: when a clip has finished, the page moves on to the next chapter by itself, so the film
+     runs as one piece instead of stopping after every clip. It waits while a finger is on the
+     screen, while a panel is open, and for a few seconds after any tap. Set ROLL to false to make
+     every chapter wait for a swipe. REST is the breath (in seconds) between a clip ending and the
+     move; the opening screen gets a longer one so the logo can be read. */
+  var ROLL=true, REST=.9, REST_OPEN=2.2;
   var CALM=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var pad=function(n){return ('00'+n).slice(-3)};
   var clamp=function(v,a,b){return v<a?a:v>b?b:v};
@@ -44,7 +50,7 @@
     if(!d)return;
     var v=(WIDE&&d.wide)?d.wide:d;
     SC.push({name:name,els:[el],dir:v.dir||name,n:v.n,fw:v.fw||640,fh:v.fh||1138,full:(v.fw||640)/(v.fh||1138)>1,up:d.up||.1,
-             imgs:[],st:[],warm:[],gen:0,have:0,cur:0,auto:0,wait:0,top:0,len:1});
+             imgs:[],st:[],warm:[],gen:0,have:0,cur:0,auto:0,wait:0,drift:0,dwell:0,top:0,len:1});
   });
   if(!SC.length)return;
 
@@ -88,13 +94,17 @@
   }
 
   /* ---------- drawing ---------- */
+  var SCREENS=[];
+  function nextScreen(y){ for(var k=0;k<SCREENS.length;k++) if(SCREENS[k]>y+4)return SCREENS[k]; return -1 }
   function measure(){
-    var y=window.pageYOffset||0;
-    for(var i=0;i<SC.length;i++){
+    var y=window.pageYOffset||0, i;
+    for(i=0;i<SC.length;i++){
       var s=SC[i], a=s.els[0].getBoundingClientRect(), b=s.els[s.els.length-1].getBoundingClientRect();
       s.top=a.top+y; s.len=Math.max(1,b.bottom-a.top);
     }
     var last=SC[SC.length-1]; filmEnd=last.top+last.len;
+    SCREENS=[]; for(i=0;i<SC.length;i++) for(var e=0;e<SC[i].els.length;e++) SCREENS.push(Math.round(SC[i].els[e].getBoundingClientRect().top+y));
+    SCREENS.push(Math.round(filmEnd));                          // after the last chapter, the page itself
   }
   function size(){
     var w=stage.clientWidth,h=stage.clientHeight;
@@ -125,7 +135,7 @@
     g=cx.createLinearGradient(x+w-e,0,x+w,0); g.addColorStop(0,'rgba(5,5,5,0)'); g.addColorStop(1,'#050505'); cx.fillStyle=g; cx.fillRect(x+w-e,0,e+2,ch);
   }
   // the picture eases in a touch closer as its screen scrolls past, so even a resting frame moves
-  function zoomOf(s,y){ return 1+.05*clamp((y-(s.top-H))/(s.len+H),0,1) }
+  function zoomOf(s,y){ return 1+.05*clamp((y-(s.top-H))/(s.len+H),0,1)+s.drift }
   function draw(a,y){
     var s=SC[idx], p=(a<1&&from>=0&&from!==idx)?SC[from]:null;
     var ia=ready(s,Math.round(s.cur)), ip=p?ready(p,Math.round(p.cur)):-1, zs=zoomOf(s,y), zp=p?zoomOf(p,y):0;
@@ -138,6 +148,15 @@
   }
 
   /* ---------- the loop ---------- */
+  var touching=false, holdUntil=0, stillAt=0;
+  function hold(ms){ holdUntil=Math.max(holdUntil,performance.now()+ms) }
+  window.addEventListener('touchstart',function(){ touching=true },{passive:true});
+  window.addEventListener('touchend',function(){ touching=false; hold(1200) },{passive:true});
+  window.addEventListener('touchcancel',function(){ touching=false; hold(1200) },{passive:true});
+  window.addEventListener('wheel',function(){ hold(2500) },{passive:true});
+  window.addEventListener('keydown',function(){ hold(2500) });
+  document.addEventListener('pointerdown',function(e){ if(e.target.closest('button,a,input,select,textarea'))hold(6000) },true);
+
   var tickN=0, lastT=0, lastY=0, LEAD=.35, FADE=.5, from=-1, fade=1, root=document.documentElement;
   function tick(now){
     size(); if((tickN++&63)===0)measure();
@@ -151,7 +170,7 @@
     if(fade<1){ fade=Math.min(1,fade+dt/FADE); if(fade>=1)from=-1 }
     var s=SC[idx];
     // scenes that have left the screen start over the next time they come up
-    for(i=0;i<SC.length;i++) if(i!==idx&&i!==from){ SC[i].cur=0; SC[i].auto=0; SC[i].wait=0 }
+    for(i=0;i<SC.length;i++) if(i!==idx&&i!==from){ SC[i].cur=0; SC[i].auto=0; SC[i].wait=0; SC[i].drift=0; SC[i].dwell=0 }
     if(started&&!off){
       // a scene that spans several screens plays one share of its clip per screen
       var parts=s.els.length, part=clamp(1+Math.floor((y-s.top+H*.5)/Math.max(1,s.len/parts)),1,parts), lim=(s.n-1)*part/parts;
@@ -164,6 +183,18 @@
       if(CALM) s.auto=Math.max(s.auto,lim);
       s.auto=Math.min(s.auto,Math.max(0,got-1));                // never run ahead of what has arrived
       var gap=s.auto-s.cur; s.cur+=Math.abs(gap)>2?gap*.3:gap;
+      // once this screen's share of the clip has played, keep the picture drifting in and then
+      // move on to the next screen, unless someone is busy with this one
+      if(Math.abs(dy)>.5)stillAt=now;
+      var done=!CALM&&fade>=1&&!s.wait&&s.cur>=lim-.5;
+      if(done){
+        s.drift=Math.min(.06,s.drift+dt*.014);
+        var hands=touching||freeing||now<holdUntil||document.body.classList.contains('lock');
+        if(ROLL&&!hands&&now-stillAt>250){
+          s.dwell+=dt;
+          if(s.dwell>=(idx===0&&part===1?REST_OPEN:REST)){ s.dwell=0; var nx=nextScreen(y); if(nx>=0)window.scrollTo({top:nx,behavior:'smooth'}) }
+        } else s.dwell=0;
+      } else s.dwell=0;
       warm(s); draw(fade,y);
       rail.style.transform='scaleY('+clamp(y/Math.max(1,filmEnd-H),0,1).toFixed(4)+')';
     }
