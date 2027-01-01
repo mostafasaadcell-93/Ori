@@ -102,9 +102,13 @@
   $('bagbtn').addEventListener('click',function(){show('cart')});
   $('obar').addEventListener('click',function(){show('cart')});
 
+  /* With a number set, WhatsApp opens on ORI's chat. In demo mode (no number) it still opens
+     WhatsApp with the message written, but with no recipient: you pick the chat yourself. */
   function deliver(text){
-    if(D.whatsapp){ window.open('https://wa.me/'+D.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text),'_blank','noopener'); hide() }
-    else{ $('demomsg').textContent=text; show('demo') }
+    var num=(D.whatsapp||'').replace(/\D/g,''), url='https://wa.me/'+num+'?text='+encodeURIComponent(text);
+    $('demomsg').textContent=text; $('demolink').href=url;
+    var w=null; try{ w=window.open(url,'_blank') }catch(e){}
+    if(w){ try{ w.opener=null }catch(e){} hide() } else show('demo');   // blocked pop-up: offer the link instead
   }
   $('send').addEventListener('click',function(){
     var T=totals(), name=$('f-name').value.trim(), addr=$('f-addr').value.trim(), note=$('f-note').value.trim(), err=$('cerr');

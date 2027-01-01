@@ -12,7 +12,7 @@ A pitch demo for ORI (Achrafieh, Beirut). Plain HTML, CSS and JavaScript, no bui
 
 Everything editable is in **`menu-data.js`**:
 
-- `whatsapp`: the number orders go to, digits only with the country code. **Empty means demo mode**: the site shows the message instead of sending it. Fill it in only once ORI agrees.
+- `whatsapp`: the number orders go to, digits only with the country code. **Empty means demo mode**: WhatsApp opens with the order written but no recipient, so nothing reaches ORI. Fill it in only once ORI agrees.
 - `menu`: categories and dishes (`n` number, `name`, `p` price, `d` description, `tag` badge).
 - `omakase`: the reservable courses.
 - `address`, `phone`, `instagram`.

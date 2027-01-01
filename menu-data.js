@@ -2,8 +2,8 @@
    Everything a non-coder needs to change lives in this file. */
 window.ORI = {
   /* WhatsApp number for orders and reservations, digits only with country code
-     (example: "96170123456"). Leave EMPTY for demo mode: the site then shows the
-     message instead of sending it. */
+     (example: "96170123456"). Leave EMPTY for demo mode: WhatsApp still opens with the
+     message written, but with no recipient, so nothing reaches ORI. */
   whatsapp: "",
   currency: "$",
   address: "Abdel Wahab Street, Achrafieh, Beirut",
