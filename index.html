@@ -12,15 +12,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
-<body class="lock top">
+<body class="lock">
 
 <div id="intro">
   <div class="mark" data-logo></div>
   <div class="eyebrow tag">Sushi Bar · Omakase</div>
   <div class="load"><i id="ld"></i></div>
 </div>
+
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="rail" id="railbox"><i id="rail"></i></div>
 
 <header class="bar">
   <a class="logo" href="#top" aria-label="ORI, back to top" data-logo></a>
@@ -33,19 +36,22 @@
   </nav>
 </header>
 <main id="top">
-  <section class="hero" id="hero">
-    <video id="herovid" class="film" muted playsinline preload="auto" poster="assets/film/donburi.webp"
-           data-src="assets/film/donburi.mp4" data-src-wide="assets/film/donburi-wide.mp4" data-poster-wide="assets/film/donburi-wide.webp"></video>
-    <div class="hero-in">
-      <div class="mark" data-logo></div>
-      <div class="eyebrow">Sushi Bar · Omakase</div>
-      <div class="where">Achrafieh · Beirut</div>
-      <div class="acts">
-        <a class="btn" href="#menu">See the menu</a>
-        <a class="btn ghost plain" href="#omakase">Omakase</a>
+  <!-- The film. The hero is its opening shot; app.js adds one chapter per menu category that has
+       a "film" entry in menu-data.js, and film.js plays the frames behind them. -->
+  <div id="film">
+    <section class="scene hero" id="hero" data-scene="donburi">
+      <div class="hero-in">
+        <div class="mark" data-logo></div>
+        <div class="eyebrow">Sushi Bar · Omakase</div>
+        <div class="where">Achrafieh · Beirut</div>
+        <div class="acts">
+          <a class="btn" href="#menu">See the menu</a>
+          <a class="btn ghost plain" href="#omakase">Omakase</a>
+        </div>
+        <div class="cue"><b></b>Scroll</div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section class="sec" id="omakase">
     <div class="head">
@@ -83,7 +89,7 @@
 
 <footer>
   <div class="mark" data-logo></div>
-  <p>Concept demo · not the official ORI website<br>Film clips are AI-generated from ORI's own dishes, for illustration<br>Demo mode: orders open in WhatsApp with no recipient</p>
+  <p>Concept demo · not the official ORI website<br>Film clips are AI-generated illustrations of dishes on ORI's menu<br>Demo mode: orders open in WhatsApp with no recipient</p>
 </footer>
 
 <button class="obar" id="obar" type="button"><span>Your order · <span id="ocount"></span></span><b id="ototal"></b></button>
@@ -105,6 +111,12 @@
     <div class="tot"><span>Total</span><b id="ctotal"></b></div>
     <button class="btn wide" type="button" id="send">Send on WhatsApp</button>
   </div>
+</aside>
+
+<aside class="sheet" id="catsheet" aria-label="Dishes in this category">
+  <header><h3 id="cs-title"></h3><button class="x" type="button" data-close aria-label="Close"></button></header>
+  <div class="body" id="cs-body"></div>
+  <div class="foot"><button class="btn wide" type="button" id="cs-go"></button></div>
 </aside>
 
 <aside class="sheet" id="reserve" aria-label="Reserve omakase">
@@ -135,9 +147,9 @@
   <div class="foot"><a class="btn wide" id="demolink" target="_blank" rel="noopener">Open WhatsApp</a></div>
 </aside>
 
-<script src="menu-data.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="film.js?v=8"></script>
-<script src="motion.js?v=8"></script>
+<script src="menu-data.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="film.js?v=9"></script>
+<script src="motion.js?v=9"></script>
 </body>
 </html>

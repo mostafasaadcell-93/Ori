@@ -6,25 +6,33 @@
   var priceHTML=function(v){ return money(v)+'<small>'+esc(D.currency)+'</small>' };
 
   /* ---------- menu ---------- */
-  var chips=$('chips'), cats=$('cats'), ITEMS={};
+  var chips=$('chips'), cats=$('cats'), ITEMS={}, CAT={};
+  function itemHTML(c,it,i){
+    return '<div class="it" data-k="'+c.id+':'+i+'"><div class="nm">'+(it.n?'<i>'+esc(it.n)+'</i>':'')+esc(it.name)+(it.unit?'<u>'+esc(it.unit)+'</u>':'')+(it.tag?'<em>'+esc(it.tag)+'</em>':'')+'</div>'+
+      '<div class="pr">'+priceHTML(it.p)+'</div>'+(it.d?'<p>'+esc(it.d)+'</p>':'')+
+      '<button class="add" type="button" aria-label="Add '+esc(it.name)+' to your order"><b></b></button></div>';
+  }
   D.menu.forEach(function(c){
+    CAT[c.id]=c;
     var b=document.createElement('button'); b.type='button'; b.textContent=c.short||c.name; b.dataset.c=c.id; chips.appendChild(b);
     var h='<section class="cat" id="c-'+c.id+'"><header><h3>'+esc(c.name)+'</h3><span>'+(c.unit?esc(c.unit)+' · ':'')+c.items.length+' dishes</span></header>';
-    if(c.film){ var fi=c.items[c.film.item]||c.items[0], fk=c.id+':'+c.items.indexOf(fi);
-      h+='<div class="feat"><video class="film" muted playsinline preload="none" poster="'+esc(c.film.poster)+'?v=1" data-src="'+esc(c.film.src)+'?v=1" aria-label="'+esc(c.film.title)+'"></video>'+
-         '<button class="playbtn" type="button" aria-label="Play the clip"></button>'+
-         '<div class="feat-in"><h4>'+esc(c.film.title)+'</h4><p>'+esc(c.film.line||'')+'</p>'+
-         '<div class="dish"><div><div class="n">'+esc((fi.n?fi.n+' · ':'')+c.name+((fi.unit||c.unit)?' · '+(fi.unit||c.unit):''))+'</div><h3>'+esc(fi.name)+'</h3></div><div class="pr">'+priceHTML(fi.p)+'</div></div>'+
-         '<div class="acts"><button class="btn" type="button" data-add="'+fk+'">Add to order</button></div></div></div>';
-    }
-    else if(c.img) h+='<figure class="catimg"><img src="'+esc(c.img)+'?v=1" alt="'+esc(c.alt||c.name)+'" loading="lazy" decoding="async" width="5" height="4"></figure>';
-    c.items.forEach(function(it,i){
-      var key=c.id+':'+i; ITEMS[key]={it:it,cat:c};
-      h+='<div class="it" data-k="'+key+'"><div class="nm">'+(it.n?'<i>'+esc(it.n)+'</i>':'')+esc(it.name)+(it.unit?'<u>'+esc(it.unit)+'</u>':'')+(it.tag?'<em>'+esc(it.tag)+'</em>':'')+'</div>'+
-         '<div class="pr">'+priceHTML(it.p)+'</div>'+(it.d?'<p>'+esc(it.d)+'</p>':'')+
-         '<button class="add" type="button" aria-label="Add '+esc(it.name)+' to your order"><b></b></button></div>';
-    });
+    c.items.forEach(function(it,i){ ITEMS[c.id+':'+i]={it:it,cat:c}; h+=itemHTML(c,it,i) });
     cats.insertAdjacentHTML('beforeend',h+'</section>');
+  });
+
+  /* ---------- the film: one chapter per category that has a "film" entry ---------- */
+  var film=$('film'), chapters=D.menu.filter(function(c){return c.film});
+  chapters.forEach(function(c,i){ c._o=(c.film.order!=null?c.film.order:100)+i/1000 });
+  chapters.sort(function(a,b){return a._o-b._o});
+  var two=function(n){return (n<10?'0':'')+n};
+  chapters.forEach(function(c,i){
+    var f=c.film, it=c.items[f.item]||c.items[0], k=c.id+':'+c.items.indexOf(it);
+    film.insertAdjacentHTML('beforeend','<section class="scene" data-scene="'+esc(f.scene)+'" data-cat="'+c.id+'"><div class="chap">'+
+      '<div class="no">'+two(i+1)+'<span>/ '+two(chapters.length)+'</span></div>'+
+      '<h2>'+esc(f.title)+'</h2><p>'+esc(f.line||'')+'</p>'+
+      '<div class="dish"><div><div class="n">'+esc((it.n?it.n+' · ':'')+(c.short||c.name)+((it.unit||c.unit)?' · '+(it.unit||c.unit):''))+'</div><h3>'+esc(it.name)+'</h3></div><div class="pr">'+priceHTML(it.p)+'</div></div>'+
+      '<div class="acts"><button class="btn" type="button" data-add="'+k+'">Add to order</button>'+
+      '<button class="tlink" type="button" data-open="'+c.id+'" aria-label="See all '+c.items.length+' '+esc(c.name)+' dishes">See all '+c.items.length+'</button></div></div></section>');
   });
 
   function goCat(id,flashKey){
@@ -34,7 +42,8 @@
   }
   chips.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b)goCat(b.dataset.c) });
   document.addEventListener('click',function(e){
-    var g=e.target.closest('[data-goto]'); if(g){ goCat(g.dataset.goto); return }
+    var g=e.target.closest('[data-goto]'); if(g){ hide(); goCat(g.dataset.goto); return }
+    var o=e.target.closest('[data-open]'); if(o){ openCat(o.dataset.open); return }
     var a=e.target.closest('[data-add]'); if(a){ add(a.dataset.add,1); a.textContent='Added'; setTimeout(function(){a.textContent='Add to order'},1600) }
   });
 
@@ -80,7 +89,9 @@
     $('ototal').innerHTML=priceHTML(T.t);
     $('ctotal').innerHTML=priceHTML(T.t);
     $('obar').classList.toggle('show',T.n>0&&!open);
-    [].forEach.call(cats.querySelectorAll('.it'),function(r){
+    document.body.classList.toggle('has-order',T.n>0);
+    var go=$('cs-go'); if(T.n){ go.innerHTML='Your order · '+T.n+(T.n===1?' dish':' dishes')+' · '+money(T.t)+esc(D.currency); go.dataset.act='cart' } else { go.textContent='Done'; go.dataset.act='' }
+    [].forEach.call(document.querySelectorAll('.it'),function(r){
       var q=cart[r.dataset.k]||0, b=r.querySelector('.add'); b.classList.toggle('in',q>0); b.firstChild.textContent=q||'';
     });
     var L=$('lines'), h='';
@@ -93,7 +104,7 @@
     L.innerHTML=h||'<div class="empty">Your order is empty.<br>Tap the plus next to a dish to add it.</div>';
     $('checkout').hidden=!T.n; $('send').disabled=!T.n; $('send').style.opacity=T.n?1:.4;
   }
-  cats.addEventListener('click',function(e){ var b=e.target.closest('.add'); if(b)add(b.parentNode.dataset.k,1) });
+  document.addEventListener('click',function(e){ var b=e.target.closest('.it .add'); if(b)add(b.parentNode.dataset.k,1) });
   $('lines').addEventListener('click',function(e){ var b=e.target.closest('[data-d]'); if(b)add(b.closest('.line').dataset.k,+b.dataset.d) });
   $('mode').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b)return; mode=b.dataset.v;
@@ -108,6 +119,13 @@
   document.addEventListener('click',function(e){ if(e.target.closest('[data-close]'))hide(); var r=e.target.closest('[data-res]'); if(r){ rexp.value=r.dataset.res; show('reserve') } });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape')hide() });
   $('bagbtn').addEventListener('click',function(){show('cart')});
+  $('cs-go').addEventListener('click',function(){ if(this.dataset.act==='cart')show('cart'); else hide() });
+  function openCat(id){
+    var c=CAT[id]; if(!c)return;
+    $('cs-title').textContent=c.name+(c.unit?' · '+c.unit:'');
+    $('cs-body').innerHTML=c.items.map(function(it,i){return itemHTML(c,it,i)}).join('');
+    $('cs-body').scrollTop=0; show('catsheet'); render(); document.body.classList.add('lock'); $('obar').classList.remove('show');
+  }
   $('obar').addEventListener('click',function(){show('cart')});
 
   /* With a number set, WhatsApp opens on ORI's chat. In demo mode (no number) it still opens

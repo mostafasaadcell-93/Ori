@@ -4,9 +4,9 @@ A pitch demo for ORI (Achrafieh, Beirut). Plain HTML, CSS and JavaScript, no bui
 
 ## What is in it
 
-- **Opening screen**: the donburi clip plays by itself behind the logo, with a button straight to the menu.
-- **Omakase**: the four courses as a strip you swipe sideways, each with a "Reserve a seat" request over WhatsApp.
-- **The menu**: every dish, with an order that is sent over WhatsApp for pickup or delivery. Two categories open with a film clip (wagyu in Speciality, rolls in Uramaki) that plays by itself when it scrolls into view; two open with a photo.
+- **The film**: the site opens on ten full-screen chapters, one per menu category that has a clip (01 The Bowl, 02 The Crunch, and so on). Each clip plays by itself when its screen lands. Every chapter offers its dish ("Add to order") and a "See all" button that opens that category's dishes in a panel.
+- **Omakase**: the four courses, each with a "Reserve a seat" request over WhatsApp.
+- **The menu**: every dish as a plain list, with an order that is sent over WhatsApp for pickup or delivery. The Menu link in the top bar and the button on the opening screen jump straight to it.
 
 ## Things you will want to change
 
@@ -14,22 +14,30 @@ Everything editable is in **`menu-data.js`**:
 
 - `whatsapp`: the number orders go to, digits only with the country code. **Empty means demo mode**: WhatsApp opens with the order written but no recipient, so nothing reaches ORI. Fill it in only once ORI agrees.
 - `menu`: categories and dishes (`n` number, `name`, `p` price, `d` description, `tag` badge).
-- `img` on a category: a photo at the top of that category (files in `assets/menu/`). These are real photos from ORI's own posts.
-- `film` on a category: a clip at the top instead (`src`, `poster`, `title`, `line`, and `item`, the position of the dish it features, counting from 0).
+- `film` on a category: gives it a chapter in the film (`scene`, `title`, `line`, and `item`, the position of the dish it offers, counting from 0). Remove the `film` entry and the chapter disappears; the numbering adjusts by itself.
 - `omakase`: the reservable courses.
 - `address`, `phone`, `instagram`.
 
-## Replacing a film clip
+## The film
 
-Clips live in `assets/film/` as MP4 (H.264, no sound, 720x1280) with a `.webp` poster of the first frame. To swap one, replace both files under the same names, then raise `FV` at the top of `film.js` by one (and the `?v=` on the clip in `menu-data.js`) so phones fetch the new file instead of their cached copy. The opening screen also has a 16:9 cut, `donburi-wide.mp4`, that laptops use.
+A scene is a folder of numbered pictures in `frames/<scene>/` (`f001.webp`, `f002.webp`, ...), 640x1138, 24 per second. It is pictures rather than a video file so that it plays on phones that refuse to autoplay video (an iPhone in Low Power Mode does).
 
-An earlier version of this site scrubbed the clips frame by frame as you scrolled. It is kept in git at commit `416c263`.
+To add or replace a scene:
+
+1. Cut the clip into frames: `ffmpeg -i clip.mp4 -vf scale=640:1138 tmp/f%03d.png`, then save each as WebP at quality 64 into `frames/<scene>/`.
+2. In `film.js`, add or update the scene's line in `DEF` (`n` is the number of frames, `up` moves the picture up on phones so the dish clears the text).
+3. Raise `FV` at the top of `film.js` by one, so phones fetch the new frames instead of their cached copies.
+4. Point a category at it with `film: { scene: "<scene>", ... }` in `menu-data.js`.
+
+All ten scenes together weigh about 21 MB. Only the scene on screen and the two after it are downloaded, so a visitor who jumps straight to the menu downloads about 6 MB, and only someone who watches every chapter downloads all of it.
+
+On phones, a swipe inside the film settles on a chapter (like stories or reels). That is two lines in `styles.css`, marked with a comment, and can be deleted if free scrolling is preferred.
+
+Earlier versions are kept in git: the first scroll-scrubbed film at commit `416c263`, and the version with clips inside the menu at `341bafa`.
 
 ## Motion
 
 `motion.js` holds all the decoration: titles that come up letter by letter, dishes that fade in as you reach them, the slow zoom on photos, the pop when you add a dish, the red line under the category chips, and the tilt on the omakase cards on laptops. It is safe to remove: delete its `<script>` line in `index.html` and the site shows everything at once and works the same. Phones set to "reduce motion" skip it automatically.
-
-The site without motion is kept in git at commit `a172624`.
 
 ## Before going live
 

@@ -21,10 +21,10 @@
       el.appendChild(w);
     });
   }
-  var titles=q('.sec .head h2, .cat>header h3, .feat-in h4'); titles.forEach(split);
+  var titles=q('.sec .head h2, .cat>header h3, .chap h2'); titles.forEach(split);
 
   /* ---------- 2. things rise into place as they come on screen ---------- */
-  var fixed=[['.sec .head .eyebrow',0],['.sec .head .lede',3],['.cat>header>span',4],['.catimg',1],['.feat-in>p',5],['.feat-in .dish',7],['.feat-in .acts',9]];
+  var fixed=[['.sec .head .eyebrow',0],['.sec .head .lede',3],['.cat>header>span',4],['.chap .no',0],['.chap>p',5],['.chap .dish',7],['.chap .acts',9]];
   fixed.forEach(function(f){ q(f[0]).forEach(function(el){ el.classList.add('rise'); el.style.setProperty('--i',f[1]) }) });
   var batch=q('.it, .ocard, #visit .row'); batch.forEach(function(el){ el.classList.add('rise'); el._batch=1 });
   var io=new IntersectionObserver(function(es){
@@ -61,7 +61,7 @@
     es.forEach(function(e){ var i=live.indexOf(e.target); if(e.isIntersecting){ if(i<0)live.push(e.target) } else if(i>=0)live.splice(i,1) });
     zoom();
   });
-  q('.catimg, .ocard.photo').forEach(function(box){ box._img=box.querySelector('img'); if(box._img){ box._img.classList.add('zoom'); zio.observe(box) } });
+  q('.ocard.photo').forEach(function(box){ box._img=box.querySelector('img'); if(box._img){ box._img.classList.add('zoom'); zio.observe(box) } });
   window.addEventListener('scroll',function(){ if(live.length&&!zt)zt=requestAnimationFrame(zoom) },{passive:true});
 
   /* ---------- 4. adding a dish answers back ---------- */
