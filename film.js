@@ -1,47 +1,90 @@
 /* ORI — the scroll film.
    Each .scene section owns a folder of frames; scrolling through the section scrubs them on one
-   fixed canvas. Scenes load when you get near them and are released when you are far away, so a
-   phone never holds all three in memory at once. */
+   fixed canvas.
+
+   Loading is progressive so a slow connection still gets a smooth film quickly:
+     1. a handful of key frames per scene (the intro only waits for scene one's),
+     2. every second frame, nearest the current scroll position first,
+     3. the frames in between.
+   Frames just ahead of the playhead are decoded in advance so drawing never has to wait. */
 (function(){
   var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 443 200" fill="currentColor" role="img" aria-label="ORI"><circle cx="100.5" cy="100" r="92.25" fill="none" stroke="currentColor" stroke-width="15.5"/><rect x="212" width="15.5" height="200"/><path d="M227 7.75H298.5A54.25 54.25 0 0 1 298.5 116.25H241" fill="none" stroke="currentColor" stroke-width="15.5"/><path d="M279.5 112 300 112 371 200 351.5 200Z"/><rect x="383" width="15.5" height="200"/><rect x="413" width="30" height="15.5"/></svg>';
   [].forEach.call(document.querySelectorAll('[data-logo]'),function(el){el.innerHTML=LOGO});
 
+  var FV=2;                       // bump when the files in frames/ change (they are cached for a year)
   var WIDE=window.innerWidth>=900;
   /* n = number of frames in frames/<dir>/, fw/fh = frame size, up = how far the picture sits above
      centre on phones. "wide" is an optional 16:9 cut used on laptops. */
   var DEF={
-    donburi:{dir:'donburi',n:72,fw:640,fh:1138,up:.125,wide:{dir:'donburi-wide',n:60,fw:1280,fh:720}},
-    wagyu:{dir:'wagyu',n:72,fw:640,fh:1138,up:.07},
-    rolls:{dir:'rolls',n:72,fw:640,fh:1138,up:.09}
+    donburi:{dir:'donburi',n:121,fw:576,fh:1024,up:.125,wide:{dir:'donburi-wide',n:90,fw:1280,fh:720}},
+    wagyu:{dir:'wagyu',n:121,fw:576,fh:1024,up:.07},
+    rolls:{dir:'rolls',n:107,fw:576,fh:1024,up:.09}
   };
+  var KEY=12, PAR=6;              // one key frame every KEY frames; PAR downloads at a time
   var pad=function(n){return ('00'+n).slice(-3)};
   var cv=document.getElementById('cv'), cx=cv.getContext('2d',{alpha:false});
   var stage=document.getElementById('stage');
   var hero=document.querySelector('.hero'), bar=document.querySelector('.bar'), railbox=document.getElementById('railbox');
   var rail=document.getElementById('rail'), ld=document.getElementById('ld'), intro=document.getElementById('intro');
-  var W=0,H=0,drawn='',started=false;
+  var W=0,H=0,drawn='',started=false,act=0,busy=0;
 
   var SC=[].map.call(document.querySelectorAll('.scene'),function(el){
     var d=DEF[el.dataset.scene], v=(WIDE&&d.wide&&!window.__F)?d.wide:d;
-    return {el:el,dir:v.dir,up:d.up||.085,fw:v.fw,fh:v.fh,full:v.fw/v.fh>1,n:v.n,imgs:[],ok:[],got:0,state:0,cur:0,
+    return {el:el,dir:v.dir,up:d.up||.085,fw:v.fw,fh:v.fh,full:v.fw/v.fh>1,n:v.n,imgs:[],st:[],warm:[],cur:0,top:0,len:1,
             caps:[].slice.call(el.querySelectorAll('.cap'))};
   });
+  function srcOf(s,k){ return window.__F?window.__F[s.dir][k]:'frames/'+s.dir+'/f'+pad(k+1)+'.webp?v='+FV }
 
-  function srcOf(s,k){ return window.__F?window.__F[s.dir][k]:'frames/'+s.dir+'/f'+pad(k+1)+'.webp?v=1' }
-  function load(s,cb){
-    if(s.state)return; s.state=1; s.got=0;
-    var order=[],k; for(k=0;k<s.n;k+=8)order.push(k); for(k=0;k<s.n;k++)if(k%8)order.push(k);
-    order.forEach(function(k){
-      var im=new Image(); im.decoding='async';
-      im.onload=function(){ if(s.imgs[k]!==im)return; s.ok[k]=1; s.got++; drawn=''; if(cb)cb(s.got/s.n) };
-      im.onerror=function(){ s.got++; if(cb)cb(s.got/s.n) };
-      im.src=srcOf(s,k); s.imgs[k]=im;
-    });
+  /* ---------- loading ---------- */
+  function fetchFrame(s,k){
+    s.st[k]=1; busy++;
+    var im=new Image(); im.decoding='async';
+    im.onload=function(){ s.st[k]=2; busy--; drawn=''; progress(); pump() };
+    im.onerror=function(){ s.st[k]=3; busy--; progress(); pump() };
+    im.src=srcOf(s,k); s.imgs[k]=im;
   }
-  function unload(s){
-    if(!s.state)return;
-    for(var k=0;k<s.imgs.length;k++){ if(s.imgs[k]){ s.imgs[k].onload=s.imgs[k].onerror=null; s.imgs[k].src='' } }
-    s.imgs=[]; s.ok=[]; s.got=0; s.state=0;
+  // next frame worth fetching. Order: the scene on screen first (its key frames, then every second
+  // frame), then a skeleton of the other scenes, then everything in between — always starting
+  // from the frame nearest the playhead
+  function pick(s,pass){
+    var c=Math.round(s.cur), best=-1, bd=1e9;
+    for(var k=0;k<s.n;k++){
+      if(s.st[k])continue;
+      if(pass===0&&k%KEY&&k!==s.n-1)continue;
+      if(pass===1&&k%2)continue;
+      var dist=Math.abs(k-c); if(dist<bd){bd=dist;best=k}
+    }
+    return best;
+  }
+  function next(){
+    var others=[],d,k,i;
+    for(d=1;d<SC.length;d++){ if(act+d<SC.length)others.push(act+d); if(act-d>=0)others.push(act-d) }
+    var plan=[[[act],0],[[act],1],[others,0],[[act],2],[others,1],[others,2]];
+    for(i=0;i<plan.length;i++) for(d=0;d<plan[i][0].length;d++){
+      k=pick(SC[plan[i][0][d]],plan[i][1]); if(k>=0)return [SC[plan[i][0][d]],k];
+    }
+    return null;
+  }
+  function pump(){ var t; while(busy<PAR&&(t=next()))fetchFrame(t[0],t[1]) }
+  var T0=Date.now(), INTRO_MIN=3400, INTRO_MAX=6500;
+  function progress(){
+    if(started)return;
+    var s=SC[0],need=0,got=0;
+    for(var k=0;k<s.n;k++){ if(k%KEY===0||k===s.n-1){ need++; if(s.st[k]>=2)got++ } }
+    ld.style.transform='scaleX('+(got/need).toFixed(3)+')';
+    if(got>=need) setTimeout(start,Math.max(500,INTRO_MIN-(Date.now()-T0)));
+  }
+  // decode the frames the playhead is about to reach, off the main thread
+  function warm(s){
+    var c=Math.round(s.cur);
+    for(var k=Math.max(0,c-6);k<=Math.min(s.n-1,c+14);k++){
+      if(s.st[k]===2&&!s.warm[k]){ s.warm[k]=1; var im=s.imgs[k]; if(im.decode)im.decode().catch(function(){}) }
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function measure(){
+    for(var i=0;i<SC.length;i++){ SC[i].top=SC[i].el.offsetTop; SC[i].len=Math.max(1,SC[i].el.offsetHeight-H) }
   }
   function size(){
     var w=stage.clientWidth,h=stage.clientHeight;
@@ -49,9 +92,13 @@
     W=w;H=h;
     var k=Math.min(window.devicePixelRatio||1,2), cw=Math.round(w*k), ch=Math.round(h*k), cap=1600;
     if(Math.max(cw,ch)>cap){var z=cap/Math.max(cw,ch);cw=Math.round(cw*z);ch=Math.round(ch*z)}
-    cv.width=cw;cv.height=ch;drawn='';
+    cv.width=cw;cv.height=ch;drawn='';measure();
   }
-  function nearest(s,i){ if(s.ok[i])return i; for(var d=1;d<s.n;d++){ if(i-d>=0&&s.ok[i-d])return i-d; if(i+d<s.n&&s.ok[i+d])return i+d } return -1 }
+  function ready(s,i){ // the nearest frame that has arrived
+    if(s.st[i]===2)return i;
+    for(var d=1;d<s.n;d++){ if(i-d>=0&&s.st[i-d]===2)return i-d; if(i+d<s.n&&s.st[i+d]===2)return i+d }
+    return -1;
+  }
   var box=null;
   function place(s,img,a){
     var cw=cv.width,ch=cv.height,wide=W>=900,z,dw,dh,dx,dy,col=false;
@@ -68,27 +115,28 @@
     g=cx.createLinearGradient(x+w-e,0,x+w,0); g.addColorStop(0,'rgba(5,5,5,0)'); g.addColorStop(1,'#050505'); cx.fillStyle=g; cx.fillRect(x+w-e,0,e+2,ch);
   }
   function draw(si,f,al){
-    var s=SC[si], a=Math.floor(f), b=Math.min(s.n-1,a+1), t=f-a, ia=nearest(s,a), ib=nearest(s,b);
-    var key=si+':'+ia+':'+ib+':'+Math.round(t*20)+':'+Math.round(al*40); if(key===drawn)return; drawn=key;
+    var s=SC[si], a=Math.floor(f), t=f-a, ia=ready(s,a), ib=-1;
+    // blend only between two real neighbours; while gaps are still loading just hold the nearest frame
+    if(ia===a&&a+1<s.n&&s.st[a+1]===2&&t>.04)ib=a+1;
+    var key=si+':'+ia+':'+ib+':'+(ib<0?0:Math.round(t*16))+':'+Math.round(al*40); if(key===drawn)return; drawn=key;
     cx.globalAlpha=1; cx.fillStyle='#050505'; cx.fillRect(0,0,cv.width,cv.height);
     if(ia<0||al<=.01)return;
-    place(s,s.imgs[ia],al); if(ib>=0&&ib!==ia&&t>.02) place(s,s.imgs[ib],al*t); edges();
+    place(s,s.imgs[ia],al); if(ib>=0) place(s,s.imgs[ib],al*t); edges();
   }
   function clamp(v,a,b){return v<a?a:v>b?b:v}
+  var tickN=0, lastAct=-1;
   function tick(){
-    size();
-    var y=window.pageYOffset||document.documentElement.scrollTop||0, i, act=0, al=1, last=SC[SC.length-1];
-    var filmEnd=last.el.offsetTop+last.el.offsetHeight, off=y>filmEnd+H*.2;
-    for(i=1;i<SC.length;i++) if(y>SC[i].el.offsetTop-H*.5) act=i;
+    size(); if((tickN++&63)===0)measure();
+    var y=window.pageYOffset||document.documentElement.scrollTop||0, i, al=1, last=SC[SC.length-1];
+    var filmEnd=last.top+last.len+H, off=y>filmEnd+H*.2;
+    act=0; for(i=1;i<SC.length;i++) if(y>SC[i].top-H*.5) act=i;
     for(i=0;i<SC.length;i++){
-      var s=SC[i], top=s.el.offsetTop, len=s.el.offsetHeight-H, lead=(i===0?.35:.5)*H;
-      // keep the scene you are in and its neighbours; let go of the far ones
-      if(started){ if(Math.abs(i-act)<=1) load(s); else unload(s) }
+      var s=SC[i], top=s.top, len=s.len, lead=(i===0?.35:.5)*H;
       var p=clamp((y-top+lead)/(len+lead-(i<SC.length-1?H*.5:0)),0,1), target=p*(s.n-1);
-      s.cur+=(target-s.cur)*.16; if(Math.abs(target-s.cur)<.01)s.cur=target;
+      s.cur+=(target-s.cur)*.2; if(Math.abs(target-s.cur)<.01)s.cur=target;
       if(i===act){
         if(i>0) al*=clamp((y-(top-H*.5))/(H*.28),0,1);
-        if(i<SC.length-1) al*=clamp((SC[i+1].el.offsetTop-H*.5-y)/(H*.28),0,1);
+        if(i<SC.length-1) al*=clamp((SC[i+1].top-H*.5-y)/(H*.28),0,1);
       }
       var sp=(y-top)/len;
       for(var c=0;c<s.caps.length;c++){
@@ -103,21 +151,19 @@
         }
       }
     }
-    stage.classList.toggle('off',off);
-    if(!off) draw(act,SC[act].cur,al);
-    hero.style.opacity=clamp(1-y/(H*.45),0,1).toFixed(3);
-    bar.classList.toggle('on',y>H*.4);
-    bar.classList.toggle('solid',y>filmEnd-H*.2);
-    railbox.classList.toggle('hide',off);
-    rail.style.transform='scaleY('+clamp(y/Math.max(1,filmEnd-H),0,1).toFixed(4)+')';
+    if(act!==lastAct){ lastAct=act; pump() }
+    if(off!==stage._off){ stage._off=off; stage.classList.toggle('off',off); railbox.classList.toggle('hide',off) }
+    if(!off){ warm(SC[act]); draw(act,SC[act].cur,al) }
+    var ho=clamp(1-y/(H*.45),0,1); if(ho!==hero._o){ hero._o=ho; hero.style.opacity=ho.toFixed(3) }
+    var on=y>H*.4, solid=y>filmEnd-H*.2;
+    if(on!==bar._on){ bar._on=on; bar.classList.toggle('on',on) }
+    if(solid!==bar._solid){ bar._solid=solid; bar.classList.toggle('solid',solid) }
+    if(!off) rail.style.transform='scaleY('+clamp(y/Math.max(1,filmEnd-H),0,1).toFixed(4)+')';
     requestAnimationFrame(tick);
   }
   function start(){ if(started)return; started=true; intro.classList.add('done'); document.body.classList.remove('lock') }
 
-  // the intro waits for the first scene only
-  // and never ends before INTRO ms, so the logo has time to land
-  var T0=Date.now(), INTRO=4200;
-  load(SC[0],function(p){ ld.style.transform='scaleX('+p.toFixed(3)+')'; if(p>=1)setTimeout(start,Math.max(600,INTRO-(Date.now()-T0))) });
-  setTimeout(start,10000);
-  window.addEventListener('resize',size); size(); requestAnimationFrame(tick);
+  window.addEventListener('resize',size); size();
+  pump(); setTimeout(start,INTRO_MAX);
+  requestAnimationFrame(tick);
 })();
