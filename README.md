@@ -14,6 +14,7 @@ Everything editable is in **`menu-data.js`**:
 
 - `whatsapp`: the number orders go to, digits only with the country code. **Empty means demo mode**: WhatsApp opens with the order written but no recipient, so nothing reaches ORI. Fill it in only once ORI agrees.
 - `menu`: categories and dishes (`n` number, `name`, `p` price, `d` description, `tag` badge).
+- `img` on a category: the photo at the top of that category (files in `assets/menu/`). These are real photos from ORI's own posts.
 - `omakase`: the reservable courses.
 - `address`, `phone`, `instagram`.
 

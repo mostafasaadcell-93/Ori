@@ -10,6 +10,7 @@
   D.menu.forEach(function(c){
     var b=document.createElement('button'); b.type='button'; b.textContent=c.short||c.name; b.dataset.c=c.id; chips.appendChild(b);
     var h='<section class="cat" id="c-'+c.id+'"><header><h3>'+esc(c.name)+'</h3><span>'+(c.unit?esc(c.unit)+' · ':'')+c.items.length+' dishes</span></header>';
+    if(c.img) h+='<figure class="catimg"><img src="'+esc(c.img)+'?v=1" alt="'+esc(c.alt||c.name)+'" loading="lazy" decoding="async" width="5" height="4"></figure>';
     c.items.forEach(function(it,i){
       var key=c.id+':'+i; ITEMS[key]={it:it,cat:c};
       h+='<div class="it" data-k="'+key+'"><div class="nm">'+(it.n?'<i>'+esc(it.n)+'</i>':'')+esc(it.name)+(it.unit?'<u>'+esc(it.unit)+'</u>':'')+(it.tag?'<em>'+esc(it.tag)+'</em>':'')+'</div>'+

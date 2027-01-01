@@ -10,7 +10,8 @@ window.ORI = {
   phone: "+961 70 174 764",
   instagram: "oribeirut",
 
-  /* n = menu number, p = price, d = description, tag = small badge */
+  /* n = menu number, p = price, d = description, tag = small badge.
+     img = optional photo shown at the top of a category (real photos from ORI's own posts). */
   menu: [
     { id: "starters", name: "Starters", items: [
       { n: "001", name: "Yuzu Edamame", p: 5, d: "Soy beans, salt, yuzu" },
@@ -37,7 +38,7 @@ window.ORI = {
       { n: "016", name: "Crunchy Salmon Salad", p: 21 },
       { n: "017", name: "Crunchy Tuna Salad", p: 20 }
     ]},
-    { id: "bowls", name: "Poke Bowl & Donburi", short: "Bowls", items: [
+    { id: "bowls", img: "assets/menu/bowls.webp", alt: "ORI donburi with tuna, caviar and egg yolk", name: "Poke Bowl & Donburi", short: "Bowls", items: [
       { n: "018", name: "The Emperor's Salmon Bowl", p: 22, d: "Salmon, avocado, shitake mushroom, sweet corn, edamame, furikake, rice" },
       { n: "019", name: "The Sunburst Tuna Bowl", p: 20, d: "Tuna, mango, cucumber, edamame, avocado, rice" },
       { n: "", name: "Otoro Donburi", p: 40 },
@@ -47,7 +48,7 @@ window.ORI = {
       { n: "", name: "Hamachi Donburi", p: 30 },
       { n: "", name: "Chef Choice Donburi", p: 40 }
     ]},
-    { id: "speciality", name: "Speciality", items: [
+    { id: "speciality", img: "assets/menu/speciality.webp", alt: "Wagyu being torched on a slate at ORI", name: "Speciality", items: [
       { n: "020", name: "Wagyu MB 9+ · Wafu Sauce", p: 43, d: "Japanese wagyu. Served with a zesty wafu dressing and your choice of seasoned rice or crispy baby potatoes." },
       { n: "021", name: "Black Cod Fish", p: 35, d: "Served with your choice of side dish: white rice, vegetable rice or grilled vegetables" },
       { n: "022", name: "Honey-Glazed Salmon", p: 23, d: "Pan-seared Scottish salmon fillet with a sweet and savory honey-soy glaze, served with seasoned jasmine rice and shitake mushrooms" },
@@ -70,7 +71,7 @@ window.ORI = {
       { n: "034", name: "Red Snapper", p: 21 },
       { n: "035", name: "Sashimi Mix", unit: "35 pieces", p: 100, d: "A 35 piece selection of fine sashimi served in an iced bowl" }
     ]},
-    { id: "nigiri", name: "Nigiri", unit: "2 pcs", items: [
+    { id: "nigiri", img: "assets/menu/nigiri.webp", alt: "Salmon and torched nigiri with caviar at ORI", name: "Nigiri", unit: "2 pcs", items: [
       { n: "036", name: "Chu Toro", p: 13 },
       { n: "037", name: "O Toro", p: 15.5 },
       { n: "038", name: "Salmon", p: 8 },
@@ -87,7 +88,7 @@ window.ORI = {
       { n: "047", name: "Crab Hoso", p: 6 },
       { n: "048", name: "Eel Hoso", p: 6 }
     ]},
-    { id: "uramaki", name: "Uramaki", unit: "4 pcs", items: [
+    { id: "uramaki", img: "assets/menu/uramaki.webp", alt: "A platter of ORI uramaki rolls", name: "Uramaki", unit: "4 pcs", items: [
       { n: "049", name: "Salmon Avocado", p: 8, d: "Salmon, avocado, salmon wrap, spicy sauce" },
       { n: "050", name: "Akami Philadelphia", p: 9, d: "Salmon, avocado, Philadelphia inside, akami wrap, black tobiko on top" },
       { n: "051", name: "Spicy Mango Crunch", p: 8, d: "Tuna, mango, avocado, crispy wrap, spicy tuna topping" },
