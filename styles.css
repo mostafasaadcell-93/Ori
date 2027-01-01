@@ -87,7 +87,7 @@ main{position:relative}
 .cat{padding-top:50px;scroll-margin-top:calc(var(--barh) + 58px)}
 .cat>header{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .cat>header h3{font-weight:200;font-size:30px;letter-spacing:.14em;text-transform:uppercase;line-height:1.1}
-.cat header span{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.cat>header>span{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
 .catimg{position:relative;margin:18px 0 4px;aspect-ratio:5/4;max-height:52vh;width:100%;overflow:hidden;border-radius:3px;background:#0d0c0c}
 .catimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .catimg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,5,5,.18) 0,rgba(5,5,5,0) 30%,rgba(5,5,5,0) 62%,rgba(5,5,5,.62) 100%);pointer-events:none}
@@ -224,4 +224,27 @@ pre.msg{white-space:pre-wrap;word-break:break-word;font-family:var(--f);font-siz
   #visit .row a,#visit .row b{font-size:19px}
   footer{padding-bottom:70px}
 }
+/* ---------- motion (switched on by motion.js; without it everything is simply visible) ---------- */
+.split .w{display:inline-block;white-space:nowrap;clip-path:inset(-.25em -.3em 0 -.1em)}
+.split .l{display:inline-block}
+.anim .split .l{transform:translateY(108%)}
+.anim .split.in .l{transform:none;transition:transform .85s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--i,0) * 26ms)}
+.anim .rise{opacity:0;transform:translateY(16px)}
+.anim .rise.in{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 65ms)}
+.anim .hero-in>*{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.anim.go .hero-in>*{opacity:1;transform:none}
+.anim.go .hero-in>:nth-child(2){transition-delay:.14s}
+.anim.go .hero-in>:nth-child(3){transition-delay:.26s}
+.anim.go .hero-in>:nth-child(4){transition-delay:.42s}
+img.zoom{will-change:transform;transform-origin:50% 50%}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes bump{0%{transform:none}35%{transform:translateY(-7px) scale(1.02)}100%{transform:none}}
+.it .add.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.bagbtn b{display:inline-block}
+.bagbtn b.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.obar.show.bump{animation:bump .5s ease}
+.chips .ink{position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--red2);opacity:0;pointer-events:none;
+  transition:transform .5s cubic-bezier(.3,.8,.2,1),width .5s cubic-bezier(.3,.8,.2,1),opacity .3s}
+.anim .chips button.on{border-bottom-color:transparent}
+.anim .ocard.in.tilting{transition:transform .16s ease-out;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

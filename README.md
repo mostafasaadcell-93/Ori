@@ -25,6 +25,12 @@ Clips live in `assets/film/` as MP4 (H.264, no sound, 720x1280) with a `.webp` p
 
 An earlier version of this site scrubbed the clips frame by frame as you scrolled. It is kept in git at commit `416c263`.
 
+## Motion
+
+`motion.js` holds all the decoration: titles that come up letter by letter, dishes that fade in as you reach them, the slow zoom on photos, the pop when you add a dish, the red line under the category chips, and the tilt on the omakase cards on laptops. It is safe to remove: delete its `<script>` line in `index.html` and the site shows everything at once and works the same. Phones set to "reduce motion" skip it automatically.
+
+The site without motion is kept in git at commit `a172624`.
+
 ## Before going live
 
 - Set `whatsapp` in `menu-data.js`.
