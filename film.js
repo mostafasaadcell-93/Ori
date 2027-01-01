@@ -115,7 +115,9 @@
   function start(){ if(started)return; started=true; intro.classList.add('done'); document.body.classList.remove('lock') }
 
   // the intro waits for the first scene only
-  load(SC[0],function(p){ ld.style.transform='scaleX('+p.toFixed(3)+')'; if(p>=1)setTimeout(start,600) });
-  setTimeout(start,7000);
+  // and never ends before INTRO ms, so the logo has time to land
+  var T0=Date.now(), INTRO=4200;
+  load(SC[0],function(p){ ld.style.transform='scaleX('+p.toFixed(3)+')'; if(p>=1)setTimeout(start,Math.max(600,INTRO-(Date.now()-T0))) });
+  setTimeout(start,10000);
   window.addEventListener('resize',size); size(); requestAnimationFrame(tick);
 })();
